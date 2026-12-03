@@ -37,12 +37,12 @@ Al pasar el cursor sobre un punto aparece una vista breve con tipo, estado, tít
 
 1. Descargar o hacer una copia de respaldo de `proyectos_ecap.xlsx` y `proyectos_ecap.csv`.
 2. Abrir `proyectos_ecap.xlsx` y editar la única hoja, denominada `Proyectos`.
-3. Mantener exactamente los diez encabezados y su orden. No agregar filas de título, celdas combinadas ni columnas auxiliares.
+3. Mantener los once encabezados y su orden, incluida la columna final `id_fuente`. No agregar filas de título ni celdas combinadas.
 4. Agregar, eliminar o actualizar registros dentro de la tabla. Para un proyecto nuevo, completar como mínimo `latitud` y `longitud`; `presupuesto` puede quedar vacío cuando el dato no esté disponible.
 5. Guardar primero el Excel para conservar la versión editable.
 6. Con la hoja `Proyectos` activa, seleccionar **Archivo → Guardar como** y elegir **CSV UTF-8 delimitado por comas (.csv)**. Si Excel avisa que el formato solo conserva la hoja activa, confirmar.
 7. Guardar el archivo con el nombre exacto `proyectos_ecap.csv` y reemplazar el CSV anterior en la raíz del repositorio.
-8. Verificar que el CSV conserve 10 columnas, que las coordenadas sigan en sus columnas y que títulos o resúmenes con comas permanezcan entre comillas.
+8. Verificar que el CSV conserve 11 columnas, que las coordenadas sigan en sus columnas y que títulos o resúmenes con comas permanezcan entre comillas.
 9. Probar la actualización en <http://localhost:8000> antes de publicarla. El mapa solicita una copia reciente del CSV para evitar datos almacenados en caché.
 
 El Excel es el archivo maestro para futuras ediciones y el CSV es la copia utilizada por el mapa. Después de cada cambio deben guardarse y publicarse ambos archivos con el mismo contenido. Para retirar un proyecto del mapa se elimina su fila completa en el Excel y luego se vuelve a generar el CSV; para ocultarlo temporalmente es preferible conservar una copia de respaldo fuera del CSV publicado.
@@ -51,7 +51,7 @@ Las comas y saltos de línea dentro de títulos o resúmenes son válidos cuando
 
 ## Columnas de la base
 
-Los diez encabezados deben existir, aunque algunos valores individuales puedan quedar vacíos.
+Los once encabezados deben conservarse, aunque algunos valores individuales puedan quedar vacíos. El visor utiliza los diez campos originales y omite `id_fuente` de las fichas, búsquedas, tooltips y etiquetas.
 
 | Columna | Uso | Regla por registro |
 | --- | --- | --- |
@@ -65,6 +65,13 @@ Los diez encabezados deben existir, aunque algunos valores individuales puedan q
 | `longitud` | Coordenada geográfica este/oeste en WGS84 | Obligatoria; número entre `-180` y `180` |
 | `resumen` | Resumen mostrado al consultar el punto | Opcional |
 | `presupuesto` | Aporte o presupuesto del proyecto en USD; se muestra en la ficha lateral | Opcional; usar un número sin símbolo de moneda o dejar vacío |
+| `id_fuente` | Número de la columna `No.` del Excel de referencia ECAP; uso interno | Numérico y opcional; conservar subidentificadores como `17.1`; dejar vacío si no existe correspondencia individual comprobada |
+
+### Relacionar con la lista de investigaciones ECAP
+
+`id_fuente` reproduce la numeración de `Lista_Investigaciones_ECAP_RS_.xlsx`; no es una nueva secuencia global. La numeración se reinicia por hoja, por lo que debe usarse junto con `tipo`: **Becas → Becarios**, **Apoyo a investigacion → Apoyo_para_Investigaciones**, **Proyectos de investigación → Proyectos_Investigación**.
+
+Para actualizar un registro, buscar la pareja `tipo` + `id_fuente` y confirmar título y autoría antes de transferir información. Los subidentificadores decimales se conservan como números, no se redondean ni se convierten en nuevos números enteros. Un valor vacío significa que la lista no permite asignar un número individual con certeza; no se debe completar con un identificador inventado ni con el número de un proyecto colectivo relacionado. Si la fuente renumera una fila, confirmar la identidad del estudio antes de modificar su identificador.
 
 Para las coordenadas se recomienda usar punto decimal, por ejemplo `-0.230391` y `-78.154659`. El lector también tolera una coma decimal cuando el valor está correctamente entre comillas dentro del CSV.
 
